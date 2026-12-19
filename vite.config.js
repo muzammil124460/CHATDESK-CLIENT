@@ -16,7 +16,7 @@ export default defineConfig({
   strictPort: true,
   proxy: {
     "/api": {
-      target: "http://localhost:8000/",
+      target: "https://chatdesk-q8jh.onrender.com/",
       changeOrigin: true,
       rewrite: (path) => path.replace(/^\/api/, ""),
     },
