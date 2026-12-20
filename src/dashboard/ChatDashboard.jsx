@@ -995,6 +995,9 @@ export default function ChatDashboard() {
           },
         ],
       }));
+            setLoading(true);
+
+
       console.log("chat humane added")
 
       const response = await fetch(
@@ -1010,7 +1013,7 @@ export default function ChatDashboard() {
       );
 
 
-      setLoading(true);
+      setLoading(false);
 
 
 
