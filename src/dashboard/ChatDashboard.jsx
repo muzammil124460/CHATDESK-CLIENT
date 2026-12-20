@@ -40,8 +40,6 @@ const initialChats = {
    
   ],
 }
-import { useNavigate } from "react-router-dom";
-
 
 
 
@@ -1138,41 +1136,37 @@ setLoading(false);
 
 
  const fetchThreads = async () => {
-      set_sidebare_scroll(true)
-      try {
-        const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/threads/`,
-          {
-            method: "GET",
-            credentials: "include",
-          }
-        );
+  set_sidebare_scroll(true);
+  try {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/threads/`, {
+      method: "GET",
+      credentials: "include",
+    });
+    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
-        if (!response.ok) {
-          throw new Error(`HTTP Error: ${response.status}`);
-        }
-
-        const messageList = await response.json();
-
-        console.log("Message List:", messageList);
-
-        
-        set_thread(messageList)
-        set_sidebare_scroll(false)
-
-      } catch (error) {
-        console.error("Error fetching threads:", error);
-      }
-    };
-
+    const list = await response.json();
+    set_thread(list);
+    return list;                       // <- list return karo
+  } catch (error) {
+    console.error("Error fetching threads:", error);
+    return null;
+  } finally {
+    set_sidebare_scroll(false);        // error par bhi skeleton hat jaayega
+  }
+};
+const initDone = useRef(false);
 
   useEffect(() => {
-   
+  if (initDone.current) return;        // StrictMode ke double run se bachata hai
+  initDone.current = true;
 
-    fetchThreads();
-    createNewChat()
-  }, []);
-
+  (async () => {
+    const list = await fetchThreads();
+    if (list && list.length === 0) {   // sirf tab jab ek bhi thread nahi
+      await createNewChat();
+    }
+  })();
+}, []);
 
   useEffect(()=>{
 
